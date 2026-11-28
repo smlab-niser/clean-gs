@@ -14,7 +14,9 @@ def stage(destination):
         raise FileExistsError('Output already exists; choose a new --output path to avoid stale or unrelated files.')
     if (ROOT/'assets/bibtex.md').read_bytes()!=(ROOT/'docs/citation.bib').read_bytes():
         raise ValueError('Synchronize assets/bibtex.md to docs/citation.bib first.')
-    files=[Path(name) for name in ['index.html','pilot.css','pilot.mjs','citation.bib','fonts/roboto-latin.woff2','fonts/OFL.txt','cleanup/NOTICE.txt']]
+    if (ROOT/'assets/nfb-citation.md').read_bytes()!=(ROOT/'docs/nfb-citation.bib').read_bytes():
+        raise ValueError('Synchronize assets/nfb-citation.md to docs/nfb-citation.bib first.')
+    files=[Path(name) for name in ['index.html','pilot.css','pilot.mjs','citation.bib','nfb-citation.bib','fonts/roboto-latin.woff2','fonts/OFL.txt','cleanup/NOTICE.txt']]
     for directory in ['selection','cleanup']:
         files.extend(p.relative_to(ROOT/'docs') for p in sorted((ROOT/'docs'/directory).glob('*.mjs')))
     for rel in files:
@@ -25,7 +27,7 @@ def stage(destination):
         target=destination/rel;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/'docs'/rel,target)
     shutil.copyfile(ROOT/'LICENSE',destination/'LICENSE.txt')
     print(f'Staged {len(files)+1} static files, {sum(p.stat().st_size for p in destination.rglob("*") if p.is_file()):,} bytes at {destination}')
-    print('Local-folder cleanup is available. Public roses sample staging and deployment require separate approval.')
+    print('Application staged. Add the pinned sample with scripts/stage_sample.py to enable Explore roses.')
 
 
 if __name__=='__main__':

@@ -30,6 +30,8 @@ function inspect(){
     if(value){img.src=mediaURL(value);img.alt=id==='photo'?`Capture ${name}`:`Target mask for ${name}`;}
     else img.removeAttribute('src');
   }
+  $('mask').closest('figure').classList.toggle('mask-only',!source.photos[stem]);
+  $('mask').closest('figure').querySelector('figcaption').textContent=source.photos[stem]?'Capture image and target mask':'Target mask. Capture photographs are not required for cleanup and are omitted from this sample.';
 }
 function highlight(index,label){
   invalidate();selectedNames=result.subsets[index];
@@ -63,7 +65,7 @@ function render(data){
   $('triples').replaceChildren(...data.subsets.map((names,i)=>{const row=document.createElement('tr');for(const text of [names.join(', '),...data.normalized[i].map(v=>v.toFixed(3)),front.has(i)?'Yes':'—']){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}return row;}));
   $('alignment').value=source.alignment?'training':'raw';
   $('input-summary').textContent=`Gaussian PLY: ${source.ply?'available':'add a PLY below'} · calibrated cameras: ${source.cameras?'available':'missing cameras.bin'} · training transform: ${source.alignment?'available':'not supplied'}`;
-  inspect();selectViews();if(source.pilot)compare(generation);
+  inspect();selectViews();if(source.pilot&&source.selectionReference!==false)compare(generation);
 }
 function preview(){
   if(!filtered)return;task='preview';busy(true);$('preview-status').textContent='Rendering original and cleaned Gaussian previews…';
@@ -135,6 +137,6 @@ $('view').onchange=inspect;$('preview-camera').onchange=preview;$('zoom').onchan
 $('split').oninput=()=>{viewer?.draw(Number($('split').value));$('divider').style.left=`${$('split').value}%`;};
 $('viewer').addEventListener('preview-error',event=>$('preview-status').textContent=event.detail);
 for(const id of ['photo','mask'])$(id).onerror=()=>{$(id).hidden=true;$('view-details').textContent+=' · Preview could not be loaded.';};
-async function citation(){try{const response=await fetch('citation.bib');if(!response.ok)throw Error();$('bibtex').textContent=await response.text();}catch{$('bibtex').textContent='Citation could not be loaded. Use the BibTeX download link.';}}
+async function citation(){await Promise.all([['bibtex','citation.bib'],['nfb-bibtex','nfb-citation.bib']].map(async([id,path])=>{try{const response=await fetch(path);if(!response.ok)throw Error();$(id).textContent=await response.text();}catch{$(id).textContent='Citation could not be loaded. Use the BibTeX download link.';}}));}
 citation();$('copy-citation').onclick=async()=>{try{await navigator.clipboard.writeText($('bibtex').textContent);$('citation-status').textContent='BibTeX copied.';}catch{$('citation-status').textContent='Clipboard unavailable. Select the citation text or download BibTeX.';}};
 window.addEventListener('pagehide',()=>{worker?.terminate();controller?.abort();viewer?.dispose();objectURLs.forEach(URL.revokeObjectURL);if(downloadURL)URL.revokeObjectURL(downloadURL);});

@@ -36,7 +36,9 @@
         <label class="folder">Open a scene folder<input id="folder" type="file" webkitdirectory multiple></label>
         <button id="data-info" type="button" class="info-button" aria-haspopup="dialog" aria-controls="scene-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 5.5v1"/></svg>Data guide</button>
       </div>
-      <p id="status" role="status" aria-live="polite">Your files stay on your device. The roses sample is available through the local preview server.</p>
+      <p id="status" role="status" aria-live="polite">Your own files stay on your device. Explore roses downloads a sample and processes it in your browser.</p>
+      <p class="note" id="memory-note">Large scenes can exhaust browser memory or freeze the tab, especially on phones. Start with a small scene and close other tabs. Processing needs more memory than the file size.</p>
+      <p class="note">Roses capture data: <a href="https://arxiv.org/abs/2304.10532">Nerfbusters</a>, Frederik Warburg, Ethan Weber, Matthew Tancik, Aleksander Holynski and Angjoo Kanazawa (2023). <a href="#dataset-citation">Dataset citation</a>.</p>
       <button id="cancel" type="button" hidden>Cancel computation</button>
       <div id="results" hidden>
         <p id="summary" class="summary"></p>
@@ -86,7 +88,9 @@
       <noscript><p>Enable JavaScript to run the demo. The paper and citation remain available below.</p></noscript>
     </section>
     <section class="method" aria-labelledby="method-heading"><h2 id="method-heading">From three masks to one asset</h2><div class="method-grid"><div><h3>Select</h3><p>Compare reliable masks, camera baselines, SfM point dissimilarity and viewing angles on a Pareto front.</p></div><div><h3>Vote</h3><p>Project each Gaussian into the selected cameras. Count valid projected centers inside the target masks.</p></div><div><h3>Keep</h3><p>Export the supported Gaussians. No retraining, appearance edits or mesh reconstruction.</p></div></div></section>
-    <section id="citation" aria-labelledby="citation-heading"><div class="section-heading"><h2 id="citation-heading">Citation</h2><button id="copy-citation" type="button">Copy BibTeX</button></div><pre><code id="bibtex">Loading citation…</code></pre><p id="citation-status" class="note" role="status"></p><a href="citation.bib" download>Download BibTeX</a></section>
+    <section id="citation" aria-labelledby="citation-heading"><div class="section-heading"><h2 id="citation-heading">Citation</h2><button id="copy-citation" type="button">Copy BibTeX</button></div><pre><code id="bibtex">Loading citation…</code></pre><p id="citation-status" class="note" role="status"></p><a href="citation.bib" download>Download BibTeX</a>
+      <div id="dataset-citation"><h3>Nerfbusters dataset</h3><pre><code id="nfb-bibtex">Loading dataset citation…</code></pre><a href="nfb-citation.bib" download>Download dataset BibTeX</a></div>
+    </section>
   </main>
   <dialog id="scene-info" aria-labelledby="scene-info-heading" aria-describedby="scene-info-intro">
     <div class="dialog-heading"><h2 id="scene-info-heading">What data do I need?</h2><form method="dialog"><button type="submit" autofocus>Close</button></form></div>
