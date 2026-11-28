@@ -13,6 +13,11 @@ A Gaussian is kept if it is visible and its projected center falls inside the
 target mask in at least two selected views. The retained Gaussians are exported
 with their geometry, opacity and appearance unchanged.
 
+**Browser demo:** see [PILOT.md](PILOT.md) for local roses cleanup, view selection,
+projection, mask voting, comparison previews and record-preserving PLY export.
+The research page includes all authors and the supplied BibTeX. CPU-reference
+validation and native CUDA verification limits are documented there.
+
 
 ## Citation
 

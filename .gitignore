@@ -13,3 +13,6 @@ runs/
 dist/
 build/
 *.egg-info/
+
+# Local experimentation data; publication rights have not been established.
+/assets/nfb-roses/

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="CleanGS: Pareto-Guided Post-Hoc Cleanup of 3D Gaussian Splatting Scenes. Research and an in-browser cleanup demo.">
+  <title>CleanGS — Pareto-Guided Scene Cleanup</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="pilot.css">
+  <script type="module" src="pilot.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#explore">Skip to interactive demo</a>
+  <main>
+    <header class="publication">
+      <h1>CleanGS</h1>
+      <p class="paper-title">Pareto-Guided Post-Hoc Cleanup of<br class="desktop-break"> 3D Gaussian Splatting Scenes</p>
+      <p class="authors"><span>Jyotirmaya Shivottam</span><span>Om Kumar</span><span>Subhankar Mishra</span></p>
+      <nav class="paper-links" aria-label="Research resources">
+        <a href="https://arxiv.org/abs/2601.00913">Paper</a>
+        <a href="https://github.com/smlab-niser/clean-gs">Code</a>
+        <a href="#explore">Try the demo</a>
+        <a href="#citation">BibTeX</a>
+      </nav>
+    </header>
+    <section class="abstract" aria-labelledby="about-heading">
+      <h2 id="about-heading">Cleanup without retraining</h2>
+      <p>CleanGS removes clutter from a pretrained 3D Gaussian scene without retraining. It chooses three views by balancing mask reliability and camera diversity, then keeps Gaussians supported by the target masks in at least two views. Retained geometry, opacity and appearance stay unchanged.</p>
+    </section>
+    <section id="explore" aria-labelledby="demo-heading">
+      <div class="section-heading"><h2 id="demo-heading">Clean a scene</h2><span class="note">Runs in your browser</span></div>
+      <p>Start with roses, or open your own scene: a Gaussian PLY, calibrated COLMAP cameras and images, and PNG target masks.</p>
+      <div class="toolbar">
+        <button id="load" type="button" class="primary">Explore roses</button>
+        <label class="folder">Open a scene folder<input id="folder" type="file" webkitdirectory multiple></label>
+        <button id="data-info" type="button" class="info-button" aria-haspopup="dialog" aria-controls="scene-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 5.5v1"/></svg>Data guide</button>
+      </div>
+      <p id="status" role="status" aria-live="polite">Your files stay on your device. The roses sample is available through the local preview server.</p>
+      <button id="cancel" type="button" hidden>Cancel computation</button>
+      <div id="results" hidden>
+        <p id="summary" class="summary"></p>
+        <details id="selection-details">
+          <summary>View selection and weights</summary>
+          <p class="note">All supplied masks participate in selection. Higher objective scores are better; this demo does not perform held-out evaluation.</p>
+          <fieldset><legend>Selection weights</legend>
+            <label>Mask reliability<input class="weight" type="number" value="45" min="0" max="100" step="1"></label>
+            <label>Camera spacing<input class="weight" type="number" value="30" min="0" max="100" step="1"></label>
+            <label>Point dissimilarity<input class="weight" type="number" value="15" min="0" max="100" step="1"></label>
+            <label>Viewing angle<input class="weight" type="number" value="10" min="0" max="100" step="1"></label>
+          </fieldset>
+          <div class="actions"><button id="select" type="button">Select three views</button><button id="reference" type="button" hidden>Show Python reference choice</button></div>
+          <div class="inspection">
+            <label for="view">Inspect a candidate</label><select id="view"></select><p id="view-details" class="note"></p>
+            <figure><img id="photo" alt="" hidden><img id="mask" alt="" hidden><figcaption>Capture image and target mask</figcaption></figure>
+          </div>
+          <h3>Candidate triples</h3>
+          <p class="note">Scores are normalized within this pool. A triple is on the Pareto front if no other triple improves one objective without worsening another.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Candidate triples, scroll horizontally on small screens">
+            <table><thead><tr><th scope="col">Views</th><th scope="col">Mask</th><th scope="col">Spacing</th><th scope="col">Dissimilarity</th><th scope="col">Angle</th><th scope="col">Pareto</th></tr></thead><tbody id="triples"></tbody></table>
+          </div>
+          <p id="comparison" class="note"></p>
+        </details>
+        <p id="choice" role="status" aria-live="polite"></p>
+        <div class="cleanup-controls">
+          <label>Required mask votes<select id="votes"><option value="1">1 of 3</option><option value="2" selected>2 of 3 (paper setting)</option><option value="3">3 of 3</option></select></label>
+          <label>PLY coordinates<select id="alignment"><option value="training">Normalized training coordinates</option><option value="raw">Original COLMAP coordinates</option></select></label>
+        </div>
+        <details class="inputs"><summary>Scene inputs and coordinate alignment</summary>
+          <p class="note">For a normalized training export, supply its world-to-training 4×4 similarity transform as alignment.json. Roses includes its verified training calibration. Use original COLMAP coordinates only when the PLY was trained without camera normalization.</p>
+          <label>Add or replace Gaussian PLY<input id="ply-file" type="file" accept=".ply"></label>
+          <label>Add or replace alignment.json<input id="alignment-file" type="file" accept=".json"></label>
+          <p id="input-summary" class="note"></p>
+        </details>
+        <div class="actions"><button id="clean" type="button" class="primary" disabled>Run cleanup</button><button id="download" type="button" disabled>Download cleaned PLY</button></div>
+        <p id="cleanup-status" role="status" aria-live="polite"></p>
+        <div id="output" hidden>
+          <div class="result-numbers" id="counts"></div>
+          <div class="preview-controls"><label>Camera<select id="preview-camera"></select></label><label>Field of view<select id="zoom"><option value="1">Captured framing</option><option value="2">2× wider</option><option value="4">4× wider</option><option value="6">6× wider</option></select></label></div>
+          <div class="viewer-wrap"><div class="viewer-labels"><span>Original</span><span>Cleaned</span></div><canvas id="viewer" aria-label="Original and cleaned Gaussian scene comparison"></canvas><div id="divider" aria-hidden="true"></div></div>
+          <label class="split-label">Compare original and cleaned<input id="split" type="range" min="0" max="100" value="50"></label>
+          <p id="preview-status" class="note" role="status"></p>
+          <p class="note">Preview: depth-sorted Gaussian footprints with DC color, up to 50,000 splats per side. Cleanup processes every Gaussian; the PLY download retains all original properties of surviving vertices.</p>
+        </div>
+      </div>
+      <noscript><p>Enable JavaScript to run the demo. The paper and citation remain available below.</p></noscript>
+    </section>
+    <section class="method" aria-labelledby="method-heading"><h2 id="method-heading">From three masks to one asset</h2><div class="method-grid"><div><h3>Select</h3><p>Compare reliable masks, camera baselines, SfM point dissimilarity and viewing angles on a Pareto front.</p></div><div><h3>Vote</h3><p>Project each Gaussian into the selected cameras. Count valid projected centers inside the target masks.</p></div><div><h3>Keep</h3><p>Export the supported Gaussians. No retraining, appearance edits or mesh reconstruction.</p></div></div></section>
+    <section id="citation" aria-labelledby="citation-heading"><div class="section-heading"><h2 id="citation-heading">Citation</h2><button id="copy-citation" type="button">Copy BibTeX</button></div><pre><code id="bibtex">Loading citation…</code></pre><p id="citation-status" class="note" role="status"></p><a href="citation.bib" download>Download BibTeX</a></section>
+  </main>
+  <dialog id="scene-info" aria-labelledby="scene-info-heading" aria-describedby="scene-info-intro">
+    <div class="dialog-heading"><h2 id="scene-info-heading">What data do I need?</h2><form method="dialog"><button type="submit" autofocus>Close</button></form></div>
+    <p id="scene-info-intro">Open one scene folder with a trained Gaussian scene, its calibrated cameras and target masks. Files are read locally in your browser; nothing is uploaded.</p>
+    <ul class="data-requirements">
+      <li><strong>Gaussian scene (.ply)</strong> — a binary little-endian 3D Gaussian Splatting export with position, opacity, scale, rotation and color coefficients. Ordinary point clouds, meshes and PyTorch checkpoints (.pt) are unsupported.</li>
+      <li><strong>COLMAP calibration</strong> — <code>sparse/0/images.bin</code> and <code>sparse/0/cameras.bin</code> from the same reconstruction. Use undistorted PINHOLE or SIMPLE_PINHOLE cameras. Photos alone are insufficient.</li>
+      <li><strong>Target masks</strong> — PNGs in <code>masks/</code>, with the object in white and background in black. Match each capture's filename stem and calibrated dimensions: <code>images/frame_001.jpg</code> pairs with <code>masks/frame_001.png</code>. At least three views must pass the selection checks.</li>
+      <li><strong>Coordinate alignment</strong> — if training normalized the scene, include <code>alignment.json</code> with its 4×4 COLMAP-world-to-training similarity transform. Otherwise choose <em>Original COLMAP coordinates</em>. Roses includes its training calibration.</li>
+    </ul>
+    <h3>Example scene folder</h3>
+    <pre><code>scene/
+  3dgs/model.ply
+  colmap/sparse/0/images.bin
+  colmap/sparse/0/cameras.bin
+  colmap/masks/frame_001.png
+  colmap/images/frame_001.jpg   (optional preview)
+  alignment.json              (if normalized)</code></pre>
+    <p class="note">The example shows one capture; include masks for at least three registered views. You can add a PLY or alignment file separately after loading the folder. Each file must be under 512 MiB, images.bin under 128 MiB, and each mask at most 16 million pixels.</p>
+  </dialog>
+</body>
+</html>

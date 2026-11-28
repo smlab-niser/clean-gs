@@ -1,0 +1,13 @@
+Projection mathematical conventions reference gsplat v1.5.3:
+https://github.com/nerfstudio-project/gsplat/blob/v1.5.3/gsplat/cuda/csrc/ProjectionEWA3DGSFused.cu
+https://github.com/nerfstudio-project/gsplat/blob/v1.5.3/gsplat/cuda/include/Utils.cuh
+https://github.com/nerfstudio-project/gsplat/blob/v1.5.3/gsplat/cuda/include/Common.h
+
+Browser implementation: CleanGS authors/contributors, MIT (repository LICENSE).
+Existing vendored gsplat COLMAP normalization used by local preparation is
+Apache-2.0; see src/cleangs/_vendor/gsplat_colmap/LICENSE. The browser receives a
+calibration transform as data, not a copy of the Python parser/normalizer.
+
+The browser and independent NumPy oracle use float64 arithmetic. Native gsplat
+CUDA uses float32; boundary differences are possible. CPU oracle agreement is
+not a claim of bitwise CUDA identity. Standard pinhole/classic mode only.
