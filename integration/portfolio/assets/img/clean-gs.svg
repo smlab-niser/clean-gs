@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540" role="img" aria-labelledby="title desc">
+<title id="title">CleanGS</title><desc id="desc">Illustration of three target masks supporting a retained Gaussian object.</desc>
+<rect width="900" height="540" fill="#000"/>
+<g fill="none" stroke="#2698ba" stroke-width="2" opacity=".6"><path d="M200 180 450 290 700 180M200 380 450 290"/><rect x="115" y="100" width="170" height="125" rx="10"/><rect x="615" y="100" width="170" height="125" rx="10"/><rect x="115" y="320" width="170" height="125" rx="10"/></g>
+<g fill="#f0f0f0"><ellipse cx="200" cy="162" rx="37" ry="42"/><ellipse cx="700" cy="162" rx="29" ry="42"/><ellipse cx="200" cy="382" rx="43" ry="30"/></g>
+<g fill="#2698ba" opacity=".8"><ellipse cx="450" cy="270" rx="36" ry="45"/><ellipse cx="422" cy="301" rx="33" ry="25"/><ellipse cx="478" cy="299" rx="30" ry="25"/><ellipse cx="447" cy="319" rx="25" ry="20"/></g>
+<text x="450" y="490" text-anchor="middle" fill="#f0f0f0" font-family="Roboto, sans-serif" font-size="35" font-weight="300">CleanGS</text>
+</svg>

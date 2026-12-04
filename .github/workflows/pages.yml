@@ -1,0 +1,70 @@
+name: Publish CleanGS website
+
+# Source pushes never deploy automatically. Dispatch on main after review.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cleangs-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Stage reviewed static files
+        run: python3 scripts/stage_site.py
+      - name: Read pinned sample release
+        id: sample
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          config = json.loads(Path('integration/roses-release.json').read_text())
+          for key in ('release_tag', 'asset'):
+              if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', config[key]):
+                  raise ValueError('Invalid release tag or asset filename')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('tag=' + config['release_tag'] + '\n')
+              output.write('asset=' + config['asset'] + '\n')
+          PY
+      - name: Download required roses data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SAMPLE_TAG: ${{ steps.sample.outputs.tag }}
+          SAMPLE_ASSET: ${{ steps.sample.outputs.asset }}
+        run: gh release download "$SAMPLE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$SAMPLE_ASSET" --dir build/release
+      - name: Verify and stage required roses files
+        env:
+          SAMPLE_ASSET: ${{ steps.sample.outputs.asset }}
+        run: python3 scripts/stage_sample.py --archive "build/release/$SAMPLE_ASSET" --site build/site
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v5
